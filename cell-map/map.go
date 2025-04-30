@@ -155,34 +155,38 @@ func (m *Map) panicIfInvalidRowOrColProvided(r, c int) {
 	}
 }
 
-func printRow(c string, n uint) {
+func printRow(c string, n uint) string {
+	s := ""
 	for _ = range n {
-		fmt.Printf(c)
+		s += fmt.Sprintf(c)
 	}
-	fmt.Printf("\n")
+	s += fmt.Sprintf("\n")
+	return s
 }
 
 func (m *Map) PrintMap() {
-	fmt.Printf("\033[H\033[2J")
-	fmt.Println("Generation: ", m.generation)
-	fmt.Println("Population: ", m.population)
-	fmt.Printf(" ")
-	printRow("-", uint(len(m.activeFrame[0])))
+	printContent := "\033[H\033[2J"
+	printContent += fmt.Sprintf("Generation: %d\n", m.generation)
+	printContent += fmt.Sprintf("Population: %d\n", m.population)
+	printContent += fmt.Sprintf(" ")
+	printContent += printRow("-", uint(len(m.activeFrame[0])))
 
 	for row := range m.activeFrame {
-		fmt.Printf("|")
+		printContent += fmt.Sprintf("|")
 		for col := range m.activeFrame[row] {
 			if m.activeFrame[row][col].IsAlive() {
-				fmt.Printf("#")
+				printContent += fmt.Sprintf("#")
 			} else {
-				fmt.Printf(" ")
+				printContent += fmt.Sprintf(" ")
 			}
 		}
-		fmt.Printf("|\n")
+		printContent += fmt.Sprintf("|\n")
 	}
 
-	fmt.Printf(" ")
-	printRow("-", uint(len(m.activeFrame[0])))
+	printContent += fmt.Sprintf(" ")
+	printContent += printRow("-", uint(len(m.activeFrame[0])))
+
+	fmt.Printf(printContent)
 }
 
 func (m *Map) Seed(cellsAlive []cell.Cell) {
