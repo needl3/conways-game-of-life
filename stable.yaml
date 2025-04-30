@@ -1,0 +1,4 @@
+GameData:
+  Rows: 50
+  Cols: 100
+  SeedData: "23,50\r\n24,50\r\n25,50\r\n24,49\r\n25,51"
