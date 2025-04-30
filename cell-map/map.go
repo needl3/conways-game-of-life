@@ -10,10 +10,11 @@ import (
 
 type Frame [][]cell.Cell
 type Map struct {
-	generation  uint
-	population  uint
-	activeFrame Frame
-	bufferFrame Frame
+	generation   uint
+	population   uint
+	activeFrame  Frame
+	bufferFrame  Frame
+	printBacklog chan string
 }
 
 func generateFrame(r, c uint) Frame {
@@ -31,8 +32,9 @@ func NewMap(r, c uint) Map {
 	log.Info().Msgf("Initializing map with world size: (%d, %d)", r, c)
 
 	return Map{
-		activeFrame: generateFrame(r, c),
-		bufferFrame: generateFrame(r, c),
+		activeFrame:  generateFrame(r, c),
+		bufferFrame:  generateFrame(r, c),
+		printBacklog: make(chan string, 10),
 	}
 }
 
@@ -65,6 +67,7 @@ func (m *Map) Next() bool {
 	}
 	m.SwapActiveFrame()
 	m.IncrGeneration()
+	m.PrintMap()
 	return hasAliveCells
 }
 
@@ -186,7 +189,13 @@ func (m *Map) PrintMap() {
 	printContent += fmt.Sprintf(" ")
 	printContent += printRow("-", uint(len(m.activeFrame[0])))
 
-	fmt.Printf(printContent)
+	m.printBacklog <- printContent
+}
+
+func (m *Map) Display() {
+	for displayContent := range m.printBacklog {
+		fmt.Printf(displayContent)
+	}
 }
 
 func (m *Map) Seed(cellsAlive []cell.Cell) {

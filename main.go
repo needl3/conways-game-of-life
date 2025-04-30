@@ -43,9 +43,8 @@ func main() {
 
 	m := cell_map.NewMap(*rows, *cols)
 	m.Seed(cfg.LoadAliveCells())
-	m.PrintMap()
+	go m.Display()
 	for m.Next() {
-		m.PrintMap()
 		time.Sleep(10 * time.Millisecond)
 	}
 }
