@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/needl3/conways-game-of-life/cell-map/cell"
+	"github.com/needl3/conways-game-of-life/world/cell"
 	"github.com/rs/zerolog/log"
 	"gopkg.in/yaml.v1"
 )

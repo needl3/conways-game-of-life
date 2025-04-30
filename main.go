@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
-	cell_map "github.com/needl3/conways-game-of-life/cell-map"
 	"github.com/needl3/conways-game-of-life/config"
+	"github.com/needl3/conways-game-of-life/world"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 )
@@ -20,6 +20,7 @@ const (
 var (
 	rows = flag.Uint("rows", 0, fmt.Sprintf("Number of rows on world. Default %d", DEFAULT_ROWS))
 	cols = flag.Uint("cols", 0, fmt.Sprintf("Number of cols on world. Default %d", DEFAULT_COLS))
+	help = flag.Bool("help", false, "Shows how to use run the tool")
 )
 
 func init() {
@@ -28,6 +29,14 @@ func init() {
 
 func main() {
 	flag.Parse()
+
+	if *help {
+		fmt.Println("USAGE")
+		fmt.Println("Default Mode: go run .")
+		fmt.Println("Custom config: CONFIG=<path_to_config> go run .")
+		fmt.Println("Override config rows and cols: go run . -rows <row> -cols <col>")
+		return
+	}
 
 	cfg, err := config.LoadConfig()
 	if err != nil {
@@ -41,7 +50,7 @@ func main() {
 		*cols = cfg.GameData.Cols
 	}
 
-	m := cell_map.NewMap(*rows, *cols)
+	m := world.NewWorld(*rows, *cols)
 	m.Seed(cfg.LoadAliveCells())
 	go m.Display()
 	for m.Next() {

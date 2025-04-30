@@ -1,9 +1,9 @@
-package cell_map
+package world
 
 import (
 	"fmt"
 
-	"github.com/needl3/conways-game-of-life/cell-map/cell"
+	"github.com/needl3/conways-game-of-life/world/cell"
 	"github.com/needl3/conways-game-of-life/common"
 	"github.com/rs/zerolog/log"
 )
@@ -28,7 +28,7 @@ func generateFrame(r, c uint) Frame {
 	return cells
 }
 
-func NewMap(r, c uint) Map {
+func NewWorld(r, c uint) Map {
 	log.Info().Msgf("Initializing map with world size: (%d, %d)", r, c)
 
 	return Map{
