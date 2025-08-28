@@ -53,7 +53,8 @@ func main() {
 	m := world.NewWorld(*rows, *cols)
 	m.Seed(cfg.LoadAliveCells())
 	go m.Display()
+	waitInterval := 1000 / cfg.Settings.Fps
 	for m.Next() {
-		time.Sleep(10 * time.Millisecond)
+		time.Sleep(time.Duration(waitInterval) * time.Millisecond)
 	}
 }

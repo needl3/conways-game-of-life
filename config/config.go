@@ -15,12 +15,16 @@ const DELIMETER = "\r\n"
 
 type Config struct {
 	GameData GameData `yaml:"GameData"`
+	Settings Settings `yaml:"Settings"`
 }
 
 type GameData struct {
 	Rows     uint   `yaml:"Rows"`
 	Cols     uint   `yaml:"Cols"`
 	SeedData string `yaml:"SeedData"`
+}
+type Settings struct {
+	Fps uint `yaml:"Fps"`
 }
 
 const DEFAULT_CONFIG_FILE_NAME = "gol.yaml"
