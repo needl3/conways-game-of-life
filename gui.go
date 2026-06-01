@@ -30,8 +30,9 @@ type GameState struct {
 }
 
 type CellClick struct {
-	Row uint `json:"row"`
-	Col uint `json:"col"`
+	Action string `json:"action"`
+	Row    uint   `json:"row"`
+	Col    uint   `json:"col"`
 }
 
 func runGUI(cfg *config.Config, r, c uint) {
@@ -41,6 +42,7 @@ func runGUI(cfg *config.Config, r, c uint) {
 
 	var mu sync.Mutex
 	var clients []*websocket.Conn
+	paused := false
 
 	http.HandleFunc("/ws", func(w http.ResponseWriter, req *http.Request) {
 		conn, err := upgrader.Upgrade(w, req, nil)
@@ -61,7 +63,14 @@ func runGUI(cfg *config.Config, r, c uint) {
 				var click CellClick
 				if json.Unmarshal(msg, &click) == nil {
 					mu.Lock()
-					m.SetAlive(click.Row, click.Col)
+					switch click.Action {
+					case "pause":
+						paused = true
+					case "resume":
+						paused = false
+					case "cell":
+						m.SetAlive(click.Row, click.Col)
+					}
 					mu.Unlock()
 				}
 			}
@@ -89,7 +98,9 @@ func runGUI(cfg *config.Config, r, c uint) {
 	waitInterval := time.Duration(1000/cfg.Settings.Fps) * time.Millisecond
 	for {
 		mu.Lock()
-		m.Next()
+		if !paused {
+			m.Next()
+		}
 		state := GameState{
 			Generation: m.Generation(),
 			Population: m.Population(),

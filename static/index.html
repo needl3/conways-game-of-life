@@ -36,12 +36,21 @@ ws.onmessage = (e) => {
 };
 ws.onopen = () => { info.textContent = 'Connected'; };
 ws.onclose = () => { info.textContent = 'Disconnected'; };
-canvas.addEventListener('click', (e) => {
+canvas.addEventListener('mousedown', (e) => {
+  ws.send(JSON.stringify({action: 'pause'}));
+  placeCell(e);
+  canvas.addEventListener('mousemove', placeCell);
+});
+document.addEventListener('mouseup', () => {
+  canvas.removeEventListener('mousemove', placeCell);
+  ws.send(JSON.stringify({action: 'resume'}));
+});
+function placeCell(e) {
   const rect = canvas.getBoundingClientRect();
   const col = Math.floor((e.clientX - rect.left) / CELL_SIZE);
   const row = Math.floor((e.clientY - rect.top) / CELL_SIZE);
-  ws.send(JSON.stringify({row, col}));
-});
+  ws.send(JSON.stringify({action: 'cell', row, col}));
+}
 </script>
 </body>
 </html>
