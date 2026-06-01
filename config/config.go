@@ -56,6 +56,11 @@ func (cfg *Config) LoadAliveCells() []cell.Cell {
 	for _, cellData := range strings.Split(cfg.GameData.SeedData, DELIMETER) {
 		cellPosition := strings.Split(cellData, ",")
 		cellPositionRow, err := strconv.Atoi(cellPosition[0])
+		if err != nil {
+			errMsg := "Invalid cell position detected on seed data"
+			log.Error().Err(err).Msg(errMsg)
+			panic(errMsg)
+		}
 		cellPositionCol, err := strconv.Atoi(cellPosition[1])
 		if err != nil {
 			errMsg := "Invalid cell position detected on seed data"

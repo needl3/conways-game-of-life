@@ -22,11 +22,11 @@ var upgrader = websocket.Upgrader{
 }
 
 type GameState struct {
-	Generation uint     `json:"generation"`
-	Population uint     `json:"population"`
-	Rows       uint     `json:"rows"`
-	Cols       uint     `json:"cols"`
-	Cells      [][]bool `json:"cells"`
+	Generation uint   `json:"generation"`
+	Population uint   `json:"population"`
+	Rows       uint   `json:"rows"`
+	Cols       uint   `json:"cols"`
+	Cells      []bool `json:"cells"`
 }
 
 type CellClick struct {
@@ -92,7 +92,6 @@ func runGUI(cfg *config.Config, r, c uint) {
 		}
 	}()
 
-	// Give server time to start
 	time.Sleep(100 * time.Millisecond)
 
 	waitInterval := time.Duration(1000/cfg.Settings.Fps) * time.Millisecond
@@ -108,10 +107,7 @@ func runGUI(cfg *config.Config, r, c uint) {
 			Cols:       c,
 			Cells:      m.AliveCells(),
 		}
-		mu.Unlock()
 		data, _ := json.Marshal(state)
-
-		mu.Lock()
 		alive := clients[:0]
 		for _, conn := range clients {
 			if err := conn.WriteMessage(websocket.TextMessage, data); err != nil {
