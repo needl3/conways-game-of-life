@@ -87,7 +87,9 @@ func runGUI(cfg *config.Config, r, c uint) {
 	time.Sleep(100 * time.Millisecond)
 
 	waitInterval := time.Duration(1000/cfg.Settings.Fps) * time.Millisecond
-	for m.Next() {
+	for {
+		mu.Lock()
+		m.Next()
 		state := GameState{
 			Generation: m.Generation(),
 			Population: m.Population(),
@@ -95,6 +97,7 @@ func runGUI(cfg *config.Config, r, c uint) {
 			Cols:       c,
 			Cells:      m.AliveCells(),
 		}
+		mu.Unlock()
 		data, _ := json.Marshal(state)
 
 		mu.Lock()
