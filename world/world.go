@@ -212,6 +212,7 @@ func (m *Map) Population() uint {
 func (m *Map) SetAlive(r, c uint) {
 	if r < uint(len(m.activeFrame)) && c < uint(len(m.activeFrame[0])) {
 		m.activeFrame[r][c] = cell.NewAliveCell(r, c)
+		m.bufferFrame[r][c] = cell.NewAliveCell(r, c)
 	}
 }
 
