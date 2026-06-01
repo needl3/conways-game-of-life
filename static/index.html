@@ -36,6 +36,12 @@ ws.onmessage = (e) => {
 };
 ws.onopen = () => { info.textContent = 'Connected'; };
 ws.onclose = () => { info.textContent = 'Disconnected'; };
+canvas.addEventListener('click', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const col = Math.floor((e.clientX - rect.left) / CELL_SIZE);
+  const row = Math.floor((e.clientY - rect.top) / CELL_SIZE);
+  ws.send(JSON.stringify({row, col}));
+});
 </script>
 </body>
 </html>

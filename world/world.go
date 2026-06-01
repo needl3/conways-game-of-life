@@ -209,6 +209,12 @@ func (m *Map) Population() uint {
 	return m.population
 }
 
+func (m *Map) SetAlive(r, c uint) {
+	if r < uint(len(m.activeFrame)) && c < uint(len(m.activeFrame[0])) {
+		m.activeFrame[r][c] = cell.NewAliveCell(r, c)
+	}
+}
+
 func (m *Map) AliveCells() [][]bool {
 	cells := make([][]bool, len(m.activeFrame))
 	for r := range m.activeFrame {

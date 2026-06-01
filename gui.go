@@ -22,11 +22,16 @@ var upgrader = websocket.Upgrader{
 }
 
 type GameState struct {
-	Generation uint       `json:"generation"`
-	Population uint       `json:"population"`
-	Rows       uint       `json:"rows"`
-	Cols       uint       `json:"cols"`
-	Cells      [][]bool   `json:"cells"`
+	Generation uint     `json:"generation"`
+	Population uint     `json:"population"`
+	Rows       uint     `json:"rows"`
+	Cols       uint     `json:"cols"`
+	Cells      [][]bool `json:"cells"`
+}
+
+type CellClick struct {
+	Row uint `json:"row"`
+	Col uint `json:"col"`
 }
 
 func runGUI(cfg *config.Config, r, c uint) {
@@ -46,6 +51,21 @@ func runGUI(cfg *config.Config, r, c uint) {
 		mu.Lock()
 		clients = append(clients, conn)
 		mu.Unlock()
+
+		go func() {
+			for {
+				_, msg, err := conn.ReadMessage()
+				if err != nil {
+					return
+				}
+				var click CellClick
+				if json.Unmarshal(msg, &click) == nil {
+					mu.Lock()
+					m.SetAlive(click.Row, click.Col)
+					mu.Unlock()
+				}
+			}
+		}()
 	})
 
 	http.HandleFunc("/", func(w http.ResponseWriter, req *http.Request) {
