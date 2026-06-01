@@ -15,6 +15,7 @@ type Map struct {
 	activeFrame  Frame
 	bufferFrame  Frame
 	printBacklog chan string
+	Silent       bool
 }
 
 func generateFrame(r, c uint) Frame {
@@ -67,7 +68,9 @@ func (m *Map) Next() bool {
 	}
 	m.SwapActiveFrame()
 	m.IncrGeneration()
-	m.PrintMap()
+	if !m.Silent {
+		m.PrintMap()
+	}
 	return hasAliveCells
 }
 
@@ -196,6 +199,25 @@ func (m *Map) Display() {
 	for displayContent := range m.printBacklog {
 		fmt.Printf(displayContent)
 	}
+}
+
+func (m *Map) Generation() uint {
+	return m.generation
+}
+
+func (m *Map) Population() uint {
+	return m.population
+}
+
+func (m *Map) AliveCells() [][]bool {
+	cells := make([][]bool, len(m.activeFrame))
+	for r := range m.activeFrame {
+		cells[r] = make([]bool, len(m.activeFrame[r]))
+		for c := range m.activeFrame[r] {
+			cells[r][c] = m.activeFrame[r][c].IsAlive()
+		}
+	}
+	return cells
 }
 
 func (m *Map) Seed(cellsAlive []cell.Cell) {

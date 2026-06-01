@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Conway's Game of Life</title>
+<style>
+body { margin: 0; background: #111; color: #eee; font-family: monospace; display: flex; flex-direction: column; align-items: center; }
+#info { padding: 10px; font-size: 14px; }
+canvas { border: 1px solid #444; }
+</style>
+</head>
+<body>
+<div id="info">Connecting...</div>
+<canvas id="grid"></canvas>
+<script>
+const canvas = document.getElementById('grid');
+const ctx = canvas.getContext('2d');
+const info = document.getElementById('info');
+const CELL_SIZE = 8;
+
+const ws = new WebSocket('ws://' + location.host + '/ws');
+ws.onmessage = (e) => {
+  const state = JSON.parse(e.data);
+  canvas.width = state.cols * CELL_SIZE;
+  canvas.height = state.rows * CELL_SIZE;
+  ctx.fillStyle = '#111';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0f0';
+  for (let r = 0; r < state.rows; r++) {
+    for (let c = 0; c < state.cols; c++) {
+      if (state.cells[r][c]) {
+        ctx.fillRect(c * CELL_SIZE, r * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1);
+      }
+    }
+  }
+  info.textContent = `Generation: ${state.generation} | Population: ${state.population}`;
+};
+ws.onopen = () => { info.textContent = 'Connected'; };
+ws.onclose = () => { info.textContent = 'Disconnected'; };
+</script>
+</body>
+</html>

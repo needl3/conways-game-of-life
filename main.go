@@ -18,9 +18,10 @@ const (
 )
 
 var (
-	rows = flag.Uint("rows", 0, fmt.Sprintf("Number of rows on world. Default %d", DEFAULT_ROWS))
-	cols = flag.Uint("cols", 0, fmt.Sprintf("Number of cols on world. Default %d", DEFAULT_COLS))
-	help = flag.Bool("help", false, "Shows how to use run the tool")
+	rows    = flag.Uint("rows", 0, fmt.Sprintf("Number of rows on world. Default %d", DEFAULT_ROWS))
+	cols    = flag.Uint("cols", 0, fmt.Sprintf("Number of cols on world. Default %d", DEFAULT_COLS))
+	help    = flag.Bool("help", false, "Shows how to use run the tool")
+	guiMode = flag.Bool("gui", false, "Launch web-based GUI (open localhost:8080 in browser)")
 )
 
 func init() {
@@ -48,6 +49,11 @@ func main() {
 		log.Info().Msgf("No rows/cols supplied. Using from config: (%d, %d)", cfg.GameData.Rows, cfg.GameData.Cols)
 		*rows = cfg.GameData.Rows
 		*cols = cfg.GameData.Cols
+	}
+
+	if *guiMode {
+		runGUI(cfg, *rows, *cols)
+		return
 	}
 
 	m := world.NewWorld(*rows, *cols)
