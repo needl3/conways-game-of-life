@@ -1,0 +1,6 @@
+GameData:
+  Rows: 80
+  Cols: 120
+  SeedData: "39,60\r\n39,61\r\n40,59\r\n40,60\r\n41,60"
+Settings:
+  Fps: 30
